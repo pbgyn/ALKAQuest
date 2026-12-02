@@ -1,0 +1,1552 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALKAQuest — The Alkane Challenge</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#061426;--panel:#102641;--panel2:#142f4d;--line:rgba(126,205,255,.25);--cyan:#69eaff;--blue:#4d9dff;--violet:#a783ff;--pink:#ff8fd5;--gold:#ffe07b;--text:#f2f8ff;--muted:#afc4da;--green:#67e6a5;--red:#ff8296}
+*{box-sizing:border-box;margin:0;padding:0}
+html{min-height:100%;scroll-behavior:smooth}
+body{min-height:100vh;font-family:Inter,Arial,sans-serif;color:var(--text);background:radial-gradient(ellipse at 10% 5%,rgba(35,139,255,.22),transparent 34%),radial-gradient(ellipse at 90% 80%,rgba(168,104,255,.17),transparent 35%),linear-gradient(145deg,#050f1f,#0a1b33 55%,#12152f);overflow-x:hidden}
+button{font:inherit}
+body:before{content:"";position:fixed;inset:0;z-index:-1;opacity:.17;pointer-events:none;background-image:linear-gradient(rgba(122,190,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(122,190,255,.12) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000,transparent 90%)}
+
+/* HOME */
+#home{min-height:100vh;display:grid;place-items:center;padding:70px 18px 35px;position:relative;overflow:hidden}
+#home:before,#home:after{content:"";position:absolute;border:1px solid rgba(98,221,255,.19);border-radius:50%;pointer-events:none}
+#home:before{width:500px;height:500px;left:-270px;top:-190px;box-shadow:0 0 0 32px rgba(98,221,255,.035),0 0 100px rgba(50,185,255,.15);animation:orbit 32s linear infinite}
+#home:after{width:420px;height:420px;right:-250px;bottom:-220px;box-shadow:0 0 0 35px rgba(173,130,255,.04),0 0 100px rgba(173,130,255,.13);animation:orbit 28s linear infinite reverse}
+.home-music{position:absolute;right:20px;top:18px;z-index:5}
+.hero{position:relative;width:min(100%,980px);padding:clamp(24px,4vw,42px);border:1px solid rgba(131,208,255,.22);border-radius:28px;background:linear-gradient(145deg,rgba(12,34,61,.82),rgba(12,22,47,.72));box-shadow:0 28px 80px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(14px);text-align:center}
+.kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid rgba(105,234,255,.32);border-radius:99px;background:rgba(28,125,158,.18);color:#cffaff;font-size:10px;font-weight:900;letter-spacing:1.8px}
+.kicker i{width:7px;height:7px;background:#8dffae;border-radius:50%;box-shadow:0 0 12px #8dffae}
+.brand{display:flex;align-items:center;justify-content:center;gap:14px;margin:22px 0 10px}
+.logo{width:82px;height:82px;filter:drop-shadow(0 0 16px rgba(105,234,255,.4));animation:float 3s ease-in-out infinite}
+.brand h1{font-size:clamp(48px,8vw,84px);font-weight:1000;letter-spacing:-3px;line-height:.95;background:linear-gradient(100deg,#fff 4%,#6feaff 48%,#c18cff 95%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.brand small{display:block;margin-top:8px;color:#a4d9f4;font-size:10px;letter-spacing:4px;font-weight:900}
+.tagline{font-size:clamp(19px,3vw,27px);font-weight:950;margin:24px 0 8px}
+.tagline span{color:var(--cyan);text-shadow:0 0 20px rgba(105,234,255,.35)}
+.intro{max-width:630px;margin:0 auto;color:var(--muted);font-size:14px;line-height:1.7}
+.stats{display:flex;justify-content:center;align-items:center;gap:clamp(18px,4vw,46px);margin:25px auto 29px;padding:14px 23px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:15px;background:rgba(24,65,99,.32)}
+.stat strong{display:block;color:#a5f4ff;font-size:24px}
+.stat span{font-size:9px;color:#b5cbe0;letter-spacing:1.2px;font-weight:900}
+.stat-divider{width:1px;height:32px;background:rgba(140,199,235,.23)}
+.mission{display:flex;justify-content:space-between;align-items:center;max-width:810px;margin:0 auto 13px;color:#eaf7ff;font-size:11px;font-weight:900;letter-spacing:1.7px}
+.mission small{color:#94acc5;font-size:9px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;max-width:820px;margin:auto}
+.mode{position:relative;overflow:hidden;min-height:216px;padding:18px 20px;border:1px solid rgba(112,195,255,.30);border-radius:21px;text-align:left;background:linear-gradient(145deg,rgba(25,69,105,.93),rgba(11,27,51,.98));box-shadow:0 16px 38px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.1);cursor:pointer;transition:.22s}
+.mode:before{content:"";position:absolute;width:190px;height:190px;right:-100px;top:-115px;border-radius:50%;background:rgba(86,230,255,.18);filter:blur(3px)}
+.mode.quiz:before{background:rgba(198,126,255,.21)}
+.mode:hover{transform:translateY(-7px);border-color:var(--cyan);box-shadow:0 22px 44px rgba(0,0,0,.3),0 0 27px rgba(83,204,255,.16)}
+.mode.quiz:hover{border-color:#c29aff;box-shadow:0 22px 44px rgba(0,0,0,.3),0 0 27px rgba(174,122,255,.18)}
+.mode-top{position:relative;display:flex;justify-content:space-between;gap:10px}
+.pill{padding:6px 9px;border-radius:7px;font-size:8px;font-weight:900;letter-spacing:1.2px;color:#c8f8ff;border:1px solid rgba(105,234,255,.28);background:rgba(43,150,176,.17)}
+.quiz .pill{color:#eadbff;border-color:rgba(190,146,255,.3);background:rgba(146,94,201,.17)}
+.mode-body{position:relative;display:flex;align-items:center;gap:14px;margin:21px 0}
+.mode-icon{width:69px;height:69px;display:grid;place-items:center;flex:0 0 69px;border:1px solid rgba(105,234,255,.28);border-radius:19px;background:rgba(56,163,201,.16);font-size:36px}
+.quiz .mode-icon{border-color:rgba(192,146,255,.3);background:rgba(150,99,207,.18)}
+.mode h2{font-size:16px;letter-spacing:.7px}
+.mode p{margin-top:7px;color:#b8cde0;font-size:11px;line-height:1.5}
+.mode-action{position:relative;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid rgba(105,234,255,.22);border-radius:9px;color:#c8faff;background:rgba(44,141,175,.13);font-size:10px;font-weight:950;letter-spacing:1.3px}
+.quiz .mode-action{border-color:rgba(197,150,255,.25);color:#f0ddff;background:rgba(139,92,190,.13)}
+.mode-action b{font-size:20px;transition:transform .2s}
+.mode:hover .mode-action b{transform:translateX(5px)}
+.footer{margin-top:19px;color:#7fa2c1;font-size:9px;font-weight:900;letter-spacing:2px}
+
+/* SHARED BUTTONS */
+.music{padding:10px 14px;border:1px solid rgba(105,234,255,.36);border-radius:999px;color:#d8fbff;background:linear-gradient(110deg,rgba(26,111,139,.45),rgba(73,72,145,.4));font-size:10px;font-weight:900;letter-spacing:.6px;cursor:pointer}
+.music.off{color:#aab9c9;border-color:rgba(180,195,213,.2);background:rgba(255,255,255,.05)}
+#game{display:none;min-height:100vh;padding:15px clamp(9px,2vw,22px) 30px}
+.hud{max-width:1320px;margin:auto;padding:13px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,rgba(16,47,76,.98),rgba(24,30,66,.98));box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.hud h2{font-size:21px;letter-spacing:1.3px}
+.hud h2:before{content:"✦ ";color:var(--cyan)}
+.hud-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.info{padding:9px 12px;border:1px solid rgba(126,195,245,.17);border-radius:10px;color:#c8def2;background:rgba(63,100,148,.25);font-size:11px;font-weight:900}
+.info span{color:white;font-size:14px}
+.info.timer.low{color:#ffe1e7;background:rgba(157,39,67,.3);border-color:rgba(255,100,130,.6);animation:pulse .7s infinite alternate}
+.back{padding:10px 15px;border:1px solid rgba(157,193,230,.2);border-radius:10px;color:#e4f4ff;background:rgba(255,255,255,.07);font-weight:900;cursor:pointer}
+.content{max-width:1320px;margin:16px auto}
+.progress{padding:14px 17px;margin-bottom:15px;border:1px solid var(--line);border-radius:15px;background:rgba(15,37,64,.96)}
+.progress-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.level{color:#87efff;font-weight:950;font-size:14px;letter-spacing:1px}
+.stage{color:#bfd1e3;font-size:12px;font-weight:800}
+.track{height:9px;border-radius:99px;background:#061326;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#388dff,#48e2ff,#b18aff);box-shadow:0 0 14px rgba(75,205,255,.4);transition:width .35s}
+.title{text-align:center;margin:14px 0 15px;font-size:26px;letter-spacing:1px}
+.title:after{content:"";display:block;width:62px;height:3px;margin:9px auto 0;border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+
+/* BUILD MODE: formula and all elements in one row */
+.top-row{display:grid;grid-template-columns:minmax(200px,.8fr) minmax(0,1.8fr);gap:12px;margin-bottom:12px}
+.panel{min-width:0;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(18,48,78,.97),rgba(11,27,51,.98));box-shadow:0 9px 24px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.06)}
+.target,.elements{padding:13px 16px;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.kicker{color:#9af0ff;font-size:10px;font-weight:950;letter-spacing:1.5px}
+.target-content{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.target-name{font-size:clamp(19px,2vw,26px);font-weight:950}
+.formula{padding:6px 11px;border:1px solid rgba(96,236,255,.32);border-radius:10px;color:#a7f4ff;background:rgba(29,142,173,.16);font-size:clamp(21px,2.4vw,28px);font-weight:950}
+.elements .palette{display:flex;justify-content:space-around;align-items:center;gap:8px}
+.element{min-width:56px;flex:1;display:flex;align-items:center;flex-direction:column;gap:6px;padding:4px;border:1px solid transparent;border-radius:12px;cursor:grab;touch-action:none;user-select:none;transition:.18s}
+.element:hover{transform:translateY(-3px);border-color:rgba(111,224,255,.3);background:rgba(72,157,206,.12)}
+.orb{width:53px;height:53px;border:2px solid rgba(255,255,255,.78);border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:950;box-shadow:inset -7px -8px 13px rgba(0,0,0,.25),inset 4px 5px 12px rgba(255,255,255,.5),0 7px 16px rgba(0,0,0,.22)}
+.element small{color:#d1e5f7;font-size:10px;font-weight:800}
+.C{background:radial-gradient(circle at 30% 25%,#8292a5,#343b49 65%,#151c29);color:white}
+.H{background:radial-gradient(circle at 30% 25%,#fff,#e2e8f0 65%,#aeb9c8);color:#273449}
+.O{background:radial-gradient(circle at 30% 25%,#ff9292,#e53935 65%,#9d1717);color:white}
+.N{background:radial-gradient(circle at 30% 25%,#91baff,#2878e5 65%,#123f91);color:white}
+.workspace{padding:14px;margin-bottom:12px}
+.workspace-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.workspace-head strong{display:block;font-size:12px;letter-spacing:1.3px}
+.workspace-head small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.hint{padding:7px 10px;border:1px solid rgba(96,236,255,.22);border-radius:8px;color:#d0faff;background:rgba(28,131,166,.16);font-size:9px;font-weight:900;letter-spacing:.8px}
+.scene{position:relative;height:clamp(410px,54vh,610px);min-height:340px;overflow:hidden;border:1px solid rgba(82,194,255,.35);border-radius:14px;background:radial-gradient(ellipse at 50% 40%,rgba(44,112,179,.22),transparent 58%),linear-gradient(145deg,#06172b,#081226 70%,#101530);box-shadow:inset 0 0 40px rgba(28,119,194,.09)}
+.scene:before{content:"✦ MOLECULE LAB  /  DRAG • CONNECT • EXPLORE";position:absolute;top:12px;left:13px;z-index:3;padding:7px 10px;border:1px solid rgba(112,209,255,.22);border-radius:8px;color:#b9f4ff;background:rgba(4,19,37,.72);font-size:9px;font-weight:900;letter-spacing:1px;pointer-events:none}
+.scene canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.scene canvas:active{cursor:grabbing}
+.controls{padding:12px;border:1px solid var(--line);border-radius:15px;background:rgba(15,38,65,.95)}
+.buttons{display:flex;flex-wrap:wrap;gap:9px}
+.btn{flex:1 1 160px;min-height:43px;padding:11px 14px;border:1px solid transparent;border-radius:11px;font-size:11px;font-weight:950;letter-spacing:.5px;cursor:pointer;transition:.18s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.check{color:#061d2d;background:linear-gradient(105deg,#72f0ff,#62b8ff,#a28bff)}
+.undo{color:#e4f3ff;border-color:rgba(139,190,232,.18);background:rgba(68,111,162,.4)}
+.clear{color:#ffe2e9;border-color:rgba(255,131,151,.18);background:rgba(153,55,74,.3)}
+.feedback{min-height:43px;display:grid;place-items:center;margin-top:10px;padding:10px;border:1px solid rgba(139,190,232,.15);border-radius:10px;color:#d5e9fa;background:rgba(4,17,34,.58);text-align:center;font-size:13px;font-weight:800}
+.feedback.correct{color:#caffdf;border-color:rgba(69,230,155,.58);background:rgba(13,102,64,.28)}
+.feedback.wrong{color:#ffe0e5;border-color:rgba(255,108,131,.58);background:rgba(133,35,57,.28)}
+
+/* NAME MODE */
+.question{padding:16px;margin-bottom:12px;text-align:center}
+.question h3{font-size:19px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+.option{min-height:59px;padding:14px;border:1px solid rgba(126,201,255,.26);border-radius:12px;color:#f0f8ff;background:linear-gradient(135deg,#1f476c,#132748);font-weight:900;cursor:pointer;transition:.18s}
+.option:hover:not(:disabled){border-color:var(--cyan);background:#1d5274;transform:translateY(-2px)}
+.option:disabled{cursor:not-allowed;opacity:.95}
+.option.right{color:#d9ffec;border-color:#52e59c;background:rgba(13,111,73,.42)}
+.option.wrong{color:#ffe1e6;border-color:#ff8196;background:rgba(145,41,65,.42)}
+
+/* RESULT / CELEBRATION */
+.overlay{display:none;position:fixed;inset:0;z-index:2000;place-items:center;padding:20px;background:rgba(2,8,19,.86);backdrop-filter:blur(10px)}
+.result{width:min(430px,100%);padding:30px 24px;border:1px solid rgba(128,220,255,.55);border-radius:25px;text-align:center;background:radial-gradient(circle at 100% 0,rgba(158,112,255,.19),transparent 36%),linear-gradient(145deg,#123253,#101b38 78%);box-shadow:0 28px 80px rgba(0,0,0,.48),0 0 42px rgba(65,180,255,.17)}
+.trophy{font-size:60px;animation:float 1.3s ease-in-out infinite}
+.result h2{margin:8px 0;color:white}
+.result p{color:var(--muted);font-size:13px;line-height:1.5}
+.result-score{margin:18px 0;padding:17px;border:1px solid rgba(112,202,255,.32);border-radius:14px;background:rgba(55,103,155,.2)}
+.result-score strong{display:block;margin-top:7px;color:#92efff;font-size:34px}
+.continue{width:100%;padding:14px;border:1px solid rgba(160,235,255,.4);border-radius:11px;color:#06182a;background:linear-gradient(100deg,#6deaff,#7d9cff,#b58cff);font-weight:950;cursor:pointer}
+.celebration{display:none;position:fixed;inset:0;z-index:3000;place-items:center;pointer-events:none;padding:16px}
+.celebration-card{width:min(380px,94vw);padding:27px 22px;border:2px solid white;border-radius:24px;text-align:center;background:radial-gradient(circle at 50% 0,#245c83,#142a46 55%,#0b1729);box-shadow:0 0 0 6px rgba(45,220,140,.13),0 18px 65px rgba(0,0,0,.38),0 0 42px rgba(43,230,142,.35);animation:pop .5s cubic-bezier(.2,.9,.25,1.25)}
+.celebration-badge{font-size:52px}
+.celebration-title{margin-top:8px;color:#ffe27a;font-size:32px;font-weight:1000;text-shadow:0 0 18px rgba(255,221,102,.35)}
+.celebration-message{margin-top:9px;color:#eaf7ff;font-size:14px;font-weight:800}
+.points{display:inline-block;margin-top:15px;padding:8px 17px;border-radius:99px;color:#07351f;background:linear-gradient(90deg,#8dffb8,#ffe47a);font-size:13px;font-weight:1000}
+.confetti{position:fixed;top:-20px;z-index:2500;width:9px;height:14px;pointer-events:none;animation:fall 1.7s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(760deg);opacity:0}}
+@keyframes pop{0%{opacity:0;transform:translateY(25px) scale(.7)}70%{opacity:1;transform:translateY(-4px) scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes pulse{to{transform:scale(1.05)}}
+@media(max-width:760px){.modes{grid-template-columns:1fr;max-width:460px}.mode{min-height:190px}.top-row{grid-template-columns:1fr}.scene{height:48vh;min-height:330px}.hud{justify-content:center}.hud h2{width:100%;text-align:center}.hud-right{justify-content:center}.buttons .btn{flex-basis:100%}.home-music{right:10px;top:10px}}
+@media(max-width:420px){.brand{gap:7px}.logo{width:58px;height:58px}.brand h1{font-size:44px}.brand small{font-size:8px;letter-spacing:2px}.stats{gap:13px;padding:11px 13px}.stat strong{font-size:19px}.stat span{font-size:7px}.elements{padding:10px 7px}.element{min-width:48px}.orb{width:44px;height:44px;font-size:18px}.element small{font-size:9px}.options{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<section id="home">
+  <button class="music home-music" onclick="toggleMusic()" aria-pressed="true">♫ MUSIC: ON</button>
+  <div class="hero">
+    <div class="kicker"><i></i> INTERACTIVE CHEMISTRY GAME</div>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 120 120" aria-label="ALKAQuest molecule logo">
+        <g fill="none" stroke="#56e5ff" stroke-width="4">
+          <path d="M60 60 L28 30 L15 58 L42 91 L76 91 L103 59 L91 29 Z"/>
+          <path d="M28 30 L91 29 M42 91 L60 60 L76 91"/>
+        </g>
+        <g fill="#56e5ff">
+          <circle cx="60" cy="60" r="10"/>
+          <circle cx="28" cy="30" r="7"/>
+          <circle cx="91" cy="29" r="7"/>
+          <circle cx="15" cy="58" r="7"/>
+          <circle cx="103" cy="59" r="7"/>
+          <circle cx="42" cy="91" r="7"/>
+          <circle cx="76" cy="91" r="7"/>
+        </g>
+      </svg>
+      <div><h1>ALKAQuest</h1><small>THE ALKANE CHALLENGE</small></div>
+    </div>
+    <div class="tagline">Think like a chemist. <span>Build like a pro.</span></div>
+    <p class="intro">Explore 3D molecules, test what you know, and turn chemistry into a challenge worth playing.</p>
+    <div class="stats">
+      <div class="stat"><strong>20</strong><span>CHALLENGES</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><strong>3</strong><span>LEVELS</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><strong>3D</strong><span>MOLECULE LAB</span></div>
+    </div>
+    <div class="mission"><span>CHOOSE YOUR MISSION</span><small>2 WAYS TO PLAY</small></div>
+    <div class="modes">
+      <button class="mode" onclick="startMode('build')">
+        <div class="mode-top"><span class="pill">MODE 01</span><span class="pill">3D LAB</span></div>
+        <div class="mode-body"><div class="mode-icon">🧪</div><div><h2>BUILD AN ALKANE</h2><p>Drag atoms, connect bonds, and create your own 3D molecule.</p></div></div>
+        <div class="mode-action"><span>START BUILDING</span><b>→</b></div>
+      </button>
+      <button class="mode quiz" onclick="startMode('name')">
+        <div class="mode-top"><span class="pill">MODE 02</span><span class="pill">QUICK QUIZ</span></div>
+        <div class="mode-body"><div class="mode-icon">🧬</div><div><h2>NAME AN ALKANE</h2><p>Study each molecule, choose its correct name, and earn points.</p></div></div>
+        <div class="mode-action"><span>PLAY THE QUIZ</span><b>→</b></div>
+      </button>
+    </div>
+    <div class="footer">✦ LEARN • PLAY • LEVEL UP ✦</div>
+  </div>
+</section>
+
+<section id="game">
+  <header class="hud">
+    <h2>ALKAQuest</h2>
+    <div class="hud-right">
+      <div class="info">SCORE: <span id="score">0</span></div>
+      <div class="info">LEVEL: <span id="level">SIMPLE</span></div>
+      <div class="info timer" id="timerBox">TIME: <span id="time">120</span>s</div>
+      <button class="music" onclick="toggleMusic()">♫ MUSIC: ON</button>
+      <button class="back" onclick="goHome()">BACK</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="progress">
+      <div class="progress-top">
+        <span class="level" id="levelLabel">SIMPLE LEVEL</span>
+        <span class="stage" id="stage">Challenge 1 of 20</span>
+      </div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </section>
+
+    <section id="buildMode" style="display:none">
+      <h2 class="title">BUILD AN ALKANE</h2>
+
+      <!-- Formula and elements are together in one row -->
+      <div class="top-row">
+        <div class="panel target">
+          <div class="kicker">✦ YOUR TARGET</div>
+          <div class="target-content">
+            <div class="target-name" id="targetName">Methane</div>
+            <div class="formula" id="formula">CH<sub>4</sub></div>
+          </div>
+        </div>
+
+        <div class="panel elements">
+          <div class="kicker">✦ CHOOSE ELEMENTS</div>
+          <div class="palette">
+            <div class="element" data-element="C"><div class="orb C">C</div><small>Carbon</small></div>
+            <div class="element" data-element="H"><div class="orb H">H</div><small>Hydrogen</small></div>
+            <div class="element" data-element="O"><div class="orb O">O</div><small>Oxygen</small></div>
+            <div class="element" data-element="N"><div class="orb N">N</div><small>Nitrogen</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel workspace">
+        <div class="workspace-head">
+          <div>
+            <strong>3D MOLECULAR WORKSPACE</strong>
+            <small>Drag an element from above into the workspace to build your molecule</small>
+          </div>
+          <span class="hint">↻ DRAG TO ROTATE</span>
+        </div>
+        <div class="scene" id="buildScene"><canvas id="buildCanvas"></canvas></div>
+      </div>
+
+      <div class="controls">
+        <div class="buttons">
+          <button class="btn check" onclick="checkBuild()">✓ CHECK MOLECULE</button>
+          <button class="btn undo" onclick="undoAtom()">↶ UNDO LAST ATOM</button>
+          <button class="btn clear" onclick="clearAtoms()">✕ CLEAR WORKSPACE</button>
+        </div>
+        <div class="feedback" id="buildFeedback">Drag Carbon atoms first, then Hydrogen atoms, into the 3D workspace.</div>
+      </div>
+    </section>
+
+    <section id="nameMode" style="display:none">
+      <h2 class="title">NAME AN ALKANE</h2>
+      <div class="panel question"><h3>What is the name of this molecule?</h3></div>
+      <div class="scene" id="nameScene"><canvas id="nameCanvas"></canvas></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="nameFeedback">Choose the correct name of the molecule.</div>
+    </section>
+  </main>
+</section>
+
+<div class="overlay" id="resultOverlay">
+  <div class="result">
+    <div class="trophy">🏆</div>
+    <h2 id="resultTitle">LEVEL COMPLETED!</h2>
+    <p id="resultText">Excellent work!</p>
+    <div class="result-score">YOUR LEVEL SCORE<strong id="resultScore">0 / 50</strong></div>
+    <p style="margin-bottom:16px">TOTAL SCORE: <b id="totalScore">0</b></p>
+    <button class="continue" id="continueBtn" onclick="continueLevel()">CONTINUE</button>
+  </div>
+</div>
+
+<div class="celebration" id="celebration">
+  <div class="celebration-card">
+    <div class="celebration-badge">🏆</div>
+    <div class="celebration-title" id="praise">AMAZING!</div>
+    <div class="celebration-message" id="praiseText">You got it right!</div>
+    <div class="points">+10 POINTS!</div>
+  </div>
+</div>
+
+<script>
+/* ALKAQUEST CHALLENGES */
+const groups = [
+  {
+    level: "SIMPLE",
+    time: 120,
+    challenges: [
+      ["Methane", 1, 4],
+      ["Ethane", 2, 6],
+      ["Propane", 3, 8],
+      ["Butane", 4, 10],
+      ["Pentane", 5, 12]
+    ]
+  },
+  {
+    level: "MEDIUM",
+    time: 90,
+    challenges: [
+      ["Hexane", 6, 14],
+      ["Heptane", 7, 16],
+      ["Octane", 8, 18],
+      ["Nonane", 9, 20],
+      ["Decane", 10, 22]
+    ]
+  },
+  {
+    level: "HARD",
+    time: 60,
+    challenges: [
+      ["Undecane", 11, 24],
+      ["Dodecane", 12, 26],
+      ["Tridecane", 13, 28],
+      ["Tetradecane", 14, 30],
+      ["Pentadecane", 15, 32],
+      ["Hexadecane", 16, 34],
+      ["Heptadecane", 17, 36],
+      ["Octadecane", 18, 38],
+      ["Nonadecane", 19, 40],
+      ["Eicosane", 20, 42]
+    ]
+  }
+];
+
+const challenges = groups.flatMap(group =>
+  group.challenges.map(item => ({
+    name: item[0],
+    carbon: item[1],
+    hydrogen: item[2],
+    formula: `C<sub>${item[1]}</sub>H<sub>${item[2]}</sub>`,
+    level: group.level,
+    time: group.time
+  }))
+);
+
+let mode = "";
+let index = 0;
+let score = Number(localStorage.getItem("alkaquestScore") || 0);
+let levelScore = 0;
+let timeLeft = 120;
+let timer = null;
+let nextTimer = null;
+let finished = false;
+let finalResult = false;
+
+let scene, camera, renderer;
+let nameRenderer, nameCamera;
+let activeGroup = null;
+let buildAtoms = [];
+let buildBonds = [];
+let rotating = false;
+let lastX = 0;
+let lastY = 0;
+
+const atomColors = { C: 0x343b49, H: 0xf5f5f5, O: 0xe53935, N: 0x2878e5 };
+const atomSizes = { C: .46, H: .29, O: .43, N: .43 };
+const praiseList = [
+  "GOOD JOB!", "AMAZING!", "EXCELLENT!", "AWESOME!",
+  "FANTASTIC!", "PERFECT!", "WELL DONE!", "YOU NAILED IT!"
+];
+let praiseIndex = 0;
+
+const $ = id => document.getElementById(id);
+const current = () => challenges[index];
+
+function updateScore() {
+  $("score").textContent = score;
+  localStorage.setItem("alkaquestScore", score);
+}
+
+function feedback(message, type = "") {
+  const element = $(mode === "build" ? "buildFeedback" : "nameFeedback");
+  element.textContent = message;
+  element.className = "feedback" + (type ? " " + type : "");
+}
+
+/* BACKGROUND MUSIC
+   Original upbeat electronic melody with bass, kick, snare, and hi-hats.
+   Autoplay is attempted, but the browser may require the first user click.
+*/
+let musicCtx = null;
+let musicMaster = null;
+let musicTimer = null;
+let musicStep = 0;
+let musicOn = true;
+let musicNoise = null;
+
+function updateMusicButtons() {
+  document.querySelectorAll(".music").forEach(button => {
+    button.textContent = musicOn ? "♫ MUSIC: ON" : "♫ MUSIC: OFF";
+    button.classList.toggle("off", !musicOn);
+    button.setAttribute("aria-pressed", String(musicOn));
+  });
+}
+
+function getMusicContext() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return null;
+
+  if (!musicCtx) {
+    musicCtx = new AudioContextClass();
+    musicMaster = musicCtx.createGain();
+    musicMaster.gain.value = .0001;
+    musicMaster.connect(musicCtx.destination);
+  }
+  return musicCtx;
+}
+
+function noiseBuffer() {
+  if (musicNoise || !musicCtx) return;
+
+  const length = musicCtx.sampleRate * .25 | 0;
+  musicNoise = musicCtx.createBuffer(1, length, musicCtx.sampleRate);
+  const data = musicNoise.getChannelData(0);
+
+  for (let i = 0; i < length; i++) {
+    data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+  }
+}
+
+function tone(freq, duration, wave, volume, startAt, cutoff = 5000) {
+  if (!musicCtx || !musicMaster) return;
+
+  const oscillator = musicCtx.createOscillator();
+  const filter = musicCtx.createBiquadFilter();
+  const envelope = musicCtx.createGain();
+
+  oscillator.type = wave;
+  oscillator.frequency.setValueAtTime(freq, startAt);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(cutoff, startAt);
+
+  envelope.gain.setValueAtTime(.0001, startAt);
+  envelope.gain.exponentialRampToValueAtTime(volume, startAt + .012);
+  envelope.gain.exponentialRampToValueAtTime(.0001, startAt + duration);
+
+  oscillator.connect(filter);
+  filter.connect(envelope);
+  envelope.connect(musicMaster);
+
+  oscillator.start(startAt);
+  oscillator.stop(startAt + duration + .02);
+}
+
+function playNoise(at, volume, highpass, duration = .07) {
+  if (!musicCtx || !musicNoise) return;
+
+  const source = musicCtx.createBufferSource();
+  const filter = musicCtx.createBiquadFilter();
+  const gain = musicCtx.createGain();
+
+  source.buffer = musicNoise;
+  filter.type = "highpass";
+  filter.frequency.setValueAtTime(highpass, at);
+  gain.gain.setValueAtTime(volume, at);
+  gain.gain.exponentialRampToValueAtTime(.0001, at + duration);
+
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(musicMaster);
+
+  source.start(at);
+  source.stop(at + duration + .01);
+}
+
+function playKick(at) {
+  const oscillator = musicCtx.createOscillator();
+  const gain = musicCtx.createGain();
+
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(145, at);
+  oscillator.frequency.exponentialRampToValueAtTime(48, at + .14);
+
+  gain.gain.setValueAtTime(.0001, at);
+  gain.gain.exponentialRampToValueAtTime(.20, at + .008);
+  gain.gain.exponentialRampToValueAtTime(.0001, at + .18);
+
+  oscillator.connect(gain);
+  gain.connect(musicMaster);
+  oscillator.start(at);
+  oscillator.stop(at + .2);
+}
+
+function playSnare(at) {
+  playNoise(at, .065, 1300, .12);
+  tone(180, .09, "triangle", .018, at, 900);
+}
+
+function musicTick() {
+  if (!musicCtx || !musicOn) return;
+
+  const melody = [
+    523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 783.99, 880,
+    783.99, 659.25, 587.33, 659.25, 698.46, 783.99, 880, 783.99,
+    659.25, 783.99, 880, 1046.5, 880, 783.99, 659.25, 783.99,
+    698.46, 783.99, 880, 1046.5, 987.77, 880, 783.99, 659.25
+  ];
+
+  const chords = [
+    [261.63, 329.63, 392],
+    [196, 246.94, 392],
+    [220, 261.63, 329.63],
+    [174.61, 220, 261.63]
+  ];
+
+  const bass = [65.41, 49, 55, 43.65];
+
+  const step = musicStep % 32;
+  const bar = step >> 3;
+  const beat = step % 8;
+  const now = musicCtx.currentTime + .025;
+
+  if (melody[step]) {
+    tone(melody[step], .17, "triangle", .032, now, 5600);
+
+    if (step % 4 === 0) {
+      tone(melody[step] * 2, .1, "sine", .008, now + .01, 7500);
+    }
+  }
+
+  if (step % 2 === 0) {
+    tone(bass[bar] * (beat === 4 ? 1.5 : 1), .19, "triangle", .06, now, 650);
+  }
+
+  if (beat === 0 || beat === 4) playKick(now);
+  if (beat === 2 || beat === 6) playSnare(now);
+
+  playNoise(now, beat === 7 ? .015 : .009, 7200, beat === 7 ? .11 : .045);
+
+  if (beat === 0) {
+    chords[bar].forEach((note, i) => {
+      tone(note, .34, "sawtooth", i === 0 ? .010 : .007, now, 1600);
+    });
+  }
+
+  musicStep = (musicStep + 1) % 32;
+}
+
+function startMusic() {
+  if (!musicOn) return;
+
+  const context = getMusicContext();
+  if (!context) return;
+
+  const play = () => {
+    if (!musicOn || !musicCtx) return;
+
+    noiseBuffer();
+    musicMaster.gain.cancelScheduledValues(musicCtx.currentTime);
+    musicMaster.gain.setTargetAtTime(.58, musicCtx.currentTime, .45);
+
+    if (!musicTimer) {
+      musicTick();
+      musicTimer = setInterval(musicTick, 60 / 126 / 2 * 1000);
+    }
+    updateMusicButtons();
+  };
+
+  if (context.state === "running") {
+    play();
+  } else {
+    context.resume().then(play).catch(() => {});
+  }
+}
+
+function stopMusic() {
+  if (musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
+
+  if (musicCtx && musicMaster) {
+    musicMaster.gain.cancelScheduledValues(musicCtx.currentTime);
+    musicMaster.gain.setTargetAtTime(.0001, musicCtx.currentTime, .16);
+  }
+}
+
+function toggleMusic() {
+  musicOn = !musicOn;
+  if (musicOn) startMusic();
+  else stopMusic();
+  updateMusicButtons();
+}
+
+function initMusic() {
+  updateMusicButtons();
+  startMusic();
+
+  const unlock = () => {
+    if (musicOn) startMusic();
+  };
+
+  document.addEventListener("pointerdown", unlock, true);
+  document.addEventListener("keydown", unlock, true);
+}
+
+/* 3D SCENE */
+function init3D() {
+  if (!window.THREE) {
+    alert("The 3D library could not load. Please check your internet connection.");
+    return;
+  }
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x071426);
+
+  camera = new THREE.PerspectiveCamera(45, 1, .1, 200);
+  camera.position.set(0, 0, 13);
+
+  renderer = new THREE.WebGLRenderer({
+    canvas: $("buildCanvas"),
+    antialias: true
+  });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x071426);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x53617c, 1.5));
+
+  const light = new THREE.DirectionalLight(0xffffff, 2);
+  light.position.set(5, 7, 10);
+  scene.add(light);
+
+  const blueLight = new THREE.PointLight(0x438cff, 1.1);
+  blueLight.position.set(-5, -3, 5);
+  scene.add(blueLight);
+
+  nameRenderer = new THREE.WebGLRenderer({
+    canvas: $("nameCanvas"),
+    antialias: true
+  });
+  nameRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  nameRenderer.setClearColor(0x071426);
+
+  nameCamera = new THREE.PerspectiveCamera(45, 1, .1, 200);
+  nameCamera.position.set(0, 0, 13);
+
+  attachRotation();
+  window.addEventListener("resize", resize3D);
+  resize3D();
+  animate3D();
+}
+
+function resize3D() {
+  if (!renderer || !nameRenderer) return;
+
+  const setups = [
+    [$("buildScene"), renderer, camera],
+    [$("nameScene"), nameRenderer, nameCamera]
+  ];
+
+  setups.forEach(([element, render, cam]) => {
+    const width = element.clientWidth;
+    const height = element.clientHeight;
+
+    if (width && height) {
+      render.setSize(width, height, false);
+      cam.aspect = width / height;
+      cam.updateProjectionMatrix();
+    }
+  });
+
+  if (mode === "name") {
+    fitCamera(nameCamera, current().carbon, $("nameScene"));
+  } else if (camera) {
+    fitCamera(camera, current().carbon, $("buildScene"));
+  }
+}
+
+function animate3D() {
+  requestAnimationFrame(animate3D);
+
+  if (activeGroup && !rotating) {
+    activeGroup.rotation.y += .0035;
+  }
+
+  if (renderer && camera) renderer.render(scene, camera);
+  if (nameRenderer && nameCamera) nameRenderer.render(scene, nameCamera);
+}
+
+function attachRotation() {
+  [$("buildCanvas"), $("nameCanvas")].forEach(canvas => {
+    canvas.addEventListener("pointerdown", event => {
+      if (!activeGroup) return;
+
+      rotating = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      canvas.setPointerCapture(event.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", event => {
+      if (!rotating || !activeGroup) return;
+
+      activeGroup.rotation.y += (event.clientX - lastX) * .009;
+      activeGroup.rotation.x += (event.clientY - lastY) * .009;
+      lastX = event.clientX;
+      lastY = event.clientY;
+    });
+
+    const stop = () => rotating = false;
+    canvas.addEventListener("pointerup", stop);
+    canvas.addEventListener("pointercancel", stop);
+    canvas.addEventListener("lostpointercapture", stop);
+  });
+}
+
+function setGroup(group) {
+  if (activeGroup && scene) scene.remove(activeGroup);
+  activeGroup = group;
+
+  if (group && scene) {
+    group.rotation.set(0, 0, 0);
+    group.position.set(0, 0, 0);
+    scene.add(group);
+  }
+}
+
+function atom(type, position) {
+  const group = new THREE.Group();
+
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(atomSizes[type], 32, 32),
+    new THREE.MeshStandardMaterial({
+      color: atomColors[type],
+      roughness: .28,
+      metalness: .04
+    })
+  );
+  group.add(mesh);
+
+  const labelCanvas = document.createElement("canvas");
+  labelCanvas.width = 128;
+  labelCanvas.height = 128;
+
+  const context = labelCanvas.getContext("2d");
+  context.fillStyle = type === "H" ? "#263449" : "#ffffff";
+  context.font = "bold 76px Arial";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(type, 64, 66);
+
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: new THREE.CanvasTexture(labelCanvas),
+      transparent: true,
+      depthWrite: false
+    })
+  );
+  sprite.scale.set(.43, .43, .43);
+  group.add(sprite);
+
+  group.position.copy(position);
+  return group;
+}
+
+function bond(start, end, parent, startType = "C", endType = "C") {
+  const direction = new THREE.Vector3().subVectors(end, start);
+  const length = direction.length();
+  if (length < .05) return null;
+
+  direction.normalize();
+
+  const bondStart = start.clone().addScaledVector(
+    direction, (atomSizes[startType] || .38) * .85
+  );
+  const bondEnd = end.clone().addScaledVector(
+    direction, -(atomSizes[endType] || .38) * .85
+  );
+
+  const axis = new THREE.Vector3().subVectors(bondEnd, bondStart);
+  const bondLength = axis.length();
+  if (bondLength < .04) return null;
+
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(.075, .075, bondLength, 16),
+    new THREE.MeshStandardMaterial({
+      color: 0xc7d6e8,
+      roughness: .3,
+      metalness: .12
+    })
+  );
+
+  mesh.position.copy(bondStart).add(bondEnd).multiplyScalar(.5);
+  mesh.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    axis.normalize()
+  );
+
+  parent.add(mesh);
+  return mesh;
+}
+
+/* Molecule positions and hydrogen directions */
+function carbonPositions(count) {
+  const positions = [];
+
+  for (let i = 0; i < count; i++) {
+    positions.push(new THREE.Vector3(
+      (i - (count - 1) / 2) * 1.45,
+      i % 2 === 0 ? -.35 : .35,
+      0
+    ));
+  }
+
+  return positions;
+}
+
+function hydrogensFor(index, positions) {
+  const count = positions.length;
+  const currentPosition = positions[index];
+  const neighbors = [];
+
+  if (index > 0) {
+    neighbors.push(
+      positions[index - 1].clone().sub(currentPosition).normalize()
+    );
+  }
+
+  if (index < count - 1) {
+    neighbors.push(
+      positions[index + 1].clone().sub(currentPosition).normalize()
+    );
+  }
+
+  if (neighbors.length === 0) {
+    return [
+      new THREE.Vector3(1, 1, 1).normalize(),
+      new THREE.Vector3(1, -1, -1).normalize(),
+      new THREE.Vector3(-1, 1, -1).normalize(),
+      new THREE.Vector3(-1, -1, 1).normalize()
+    ];
+  }
+
+  if (neighbors.length === 1) {
+    const direction = neighbors[0];
+    const reference = Math.abs(direction.y) < .9
+      ? new THREE.Vector3(0, 1, 0)
+      : new THREE.Vector3(0, 0, 1);
+
+    const u = new THREE.Vector3()
+      .crossVectors(direction, reference)
+      .normalize();
+
+    const v = new THREE.Vector3()
+      .crossVectors(direction, u)
+      .normalize();
+
+    const result = [];
+
+    for (let i = 0; i < 3; i++) {
+      const angle = i * Math.PI * 2 / 3;
+
+      result.push(
+        direction.clone()
+          .multiplyScalar(-1 / 3)
+          .add(u.clone().multiplyScalar(Math.cos(angle) * Math.sqrt(8 / 9)))
+          .add(v.clone().multiplyScalar(Math.sin(angle) * Math.sqrt(8 / 9)))
+          .normalize()
+      );
+    }
+
+    return result;
+  }
+
+  const [b1, b2] = neighbors;
+  const sum = b1.clone().add(b2);
+
+  if (sum.length() < .001) {
+    return [
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, -1, 0)
+    ];
+  }
+
+  const axis = sum.clone().normalize();
+  const axial = -2 / (3 * sum.length());
+  const side = new THREE.Vector3()
+    .crossVectors(b1, b2)
+    .normalize();
+
+  if (side.length() < .001) side.set(0, 0, 1);
+
+  const perpendicular = Math.sqrt(Math.max(0, 1 - axial * axial));
+
+  return [
+    axis.clone().multiplyScalar(axial)
+      .add(side.clone().multiplyScalar(perpendicular)).normalize(),
+    axis.clone().multiplyScalar(axial)
+      .add(side.clone().multiplyScalar(-perpendicular)).normalize()
+  ];
+}
+
+function fitCamera(cam, count, element) {
+  if (!cam || !element) return;
+
+  const widthPx = element.clientWidth;
+  const heightPx = element.clientHeight;
+  if (!widthPx || !heightPx) return;
+
+  const scale = count >= 5 ? .82 : count >= 3 ? .93 : 1;
+  const modelWidth = ((count - 1) * 1.45 + 3.2) * scale;
+  const modelHeight = 5.4 * scale;
+  const halfFov = THREE.MathUtils.degToRad(cam.fov / 2);
+
+  const distance = Math.max(
+    11,
+    modelWidth / (2 * Math.tan(halfFov) * Math.max(cam.aspect, .5)),
+    modelHeight / (2 * Math.tan(halfFov))
+  ) * 1.18;
+
+  cam.position.set(0, 0, distance);
+  cam.lookAt(0, 0, 0);
+}
+
+function renderNameMolecule(count) {
+  const group = new THREE.Group();
+  const positions = carbonPositions(count);
+
+  for (let i = 0; i < count; i++) {
+    group.add(atom("C", positions[i]));
+
+    if (i < count - 1) {
+      bond(positions[i], positions[i + 1], group, "C", "C");
+    }
+  }
+
+  for (let i = 0; i < count; i++) {
+    hydrogensFor(i, positions).forEach(direction => {
+      const hydrogenPosition = positions[i].clone()
+        .addScaledVector(direction, 1.08);
+
+      group.add(atom("H", hydrogenPosition));
+      bond(positions[i], hydrogenPosition, group, "C", "H");
+    });
+  }
+
+  if (count >= 5) group.scale.setScalar(.84);
+  else if (count >= 3) group.scale.setScalar(.94);
+
+  return group;
+}
+
+/* GAME MODE START */
+function startMode(which) {
+  startMusic();
+  clearTimeout(nextTimer);
+  stopTimer();
+
+  mode = which;
+  index = 0;
+  levelScore = 0;
+  finished = false;
+
+  $("home").style.display = "none";
+  $("game").style.display = "block";
+  $("buildMode").style.display = which === "build" ? "block" : "none";
+  $("nameMode").style.display = which === "name" ? "block" : "none";
+  $("resultOverlay").style.display = "none";
+
+  if (which === "build") {
+    setGroup(new THREE.Group());
+    buildAtoms = [];
+    buildBonds = [];
+    loadBuild();
+  } else {
+    loadName();
+  }
+
+  setTimeout(resize3D, 120);
+}
+
+function loadBuild() {
+  finished = false;
+  const challenge = current();
+
+  $("targetName").textContent = challenge.name;
+  $("formula").innerHTML = challenge.formula;
+
+  updateProgress();
+  clearAtoms();
+  fitCamera(camera, challenge.carbon, $("buildScene"));
+
+  feedback("Drag all Carbon atoms first. Then add Hydrogen atoms.");
+  startTimer();
+}
+
+/* BUILD MODE: atom placement */
+function addAtom(type, dropX) {
+  if (finished || !activeGroup) return;
+
+  const challenge = current();
+  const carbonAtoms = buildAtoms.filter(a => a.type === "C");
+  const hasHydrogens = buildAtoms.some(a => a.type === "H");
+
+  if (type !== "C" && type !== "H") {
+    feedback("Alkanes contain only Carbon and Hydrogen.", "wrong");
+    wrongSound();
+    return;
+  }
+
+  if (type === "C") {
+    if (hasHydrogens) {
+      feedback("Finish the Carbon chain first. Add Carbon atoms before Hydrogen.", "wrong");
+      wrongSound();
+      return;
+    }
+
+    if (carbonAtoms.length >= challenge.carbon) {
+      feedback("Carbon chain complete! Add the Hydrogen atoms.");
+      return;
+    }
+
+    const i = carbonAtoms.length;
+    const position = carbonPositions(challenge.carbon)[i];
+    const object = atom("C", position);
+
+    let parent = null;
+    let connectingBond = null;
+    let direction = null;
+
+    if (i > 0) {
+      parent = carbonAtoms[i - 1];
+      direction = position.clone().sub(parent.position).normalize();
+
+      connectingBond = bond(parent.position, position, activeGroup, "C", "C");
+      if (connectingBond) buildBonds.push(connectingBond);
+
+      parent.directions.push(direction.clone());
+    }
+
+    activeGroup.add(object);
+
+    buildAtoms.push({
+      type: "C",
+      position: position.clone(),
+      object,
+      parent,
+      bond: connectingBond,
+      directions: parent ? [direction.clone().negate()] : []
+    });
+
+    fitCamera(camera, challenge.carbon, $("buildScene"));
+
+    if (i + 1 === challenge.carbon) {
+      feedback("Carbon chain complete! Now add " + challenge.hydrogen + " Hydrogen atoms.");
+    } else {
+      feedback("Carbon " + (i + 1) + " of " + challenge.carbon + " placed. Continue the zig-zag chain.");
+    }
+
+    return;
+  }
+
+  if (carbonAtoms.length < challenge.carbon) {
+    feedback(
+      "Add all " + challenge.carbon + " Carbon atoms first, then add Hydrogen.",
+      "wrong"
+    );
+    wrongSound();
+    return;
+  }
+
+  const positions = carbonAtoms.map(a => a.position);
+
+  const sites = carbonAtoms.map((carbon, i) => ({
+    atom: carbon,
+    directions: hydrogensFor(i, positions),
+    used: buildAtoms.filter(a => a.type === "H" && a.parent === carbon).length
+  })).filter(site => site.used < site.directions.length);
+
+  if (!sites.length) {
+    feedback("All Hydrogen atoms are placed. Check your molecule!");
+    return;
+  }
+
+  let chosen = sites[0];
+
+  if (Number.isFinite(dropX)) {
+    const rect = $("buildScene").getBoundingClientRect();
+    const worldX = ((dropX - rect.left) / rect.width - .5) * camera.position.z * 1.25;
+    let nearest = Infinity;
+
+    sites.forEach(site => {
+      const distance = Math.abs(site.atom.position.x - worldX);
+      if (distance < nearest) {
+        nearest = distance;
+        chosen = site;
+      }
+    });
+  }
+
+  const direction = chosen.directions[chosen.used].clone().normalize();
+  const position = chosen.atom.position.clone().addScaledVector(direction, 1.08);
+  const object = atom("H", position);
+  const connectingBond = bond(chosen.atom.position, position, activeGroup, "C", "H");
+
+  activeGroup.add(object);
+  if (connectingBond) buildBonds.push(connectingBond);
+
+  chosen.atom.directions.push(direction.clone());
+
+  buildAtoms.push({
+    type: "H",
+    position: position.clone(),
+    object,
+    parent: chosen.atom,
+    bond: connectingBond,
+    directions: [direction.clone().negate()]
+  });
+
+  const totalHydrogens = buildAtoms.filter(a => a.type === "H").length;
+  feedback("Hydrogen " + totalHydrogens + " of " + challenge.hydrogen + " placed.");
+}
+
+/* DRAG ELEMENTS INTO WORKSPACE */
+document.querySelectorAll(".element").forEach(element => {
+  element.addEventListener("pointerdown", event => {
+    if (mode !== "build" || finished) return;
+
+    event.preventDefault();
+
+    const type = element.dataset.element;
+    const ghost = document.createElement("div");
+
+    ghost.className = "orb " + type;
+    ghost.style.position = "fixed";
+    ghost.style.left = event.clientX + "px";
+    ghost.style.top = event.clientY + "px";
+    ghost.style.zIndex = "9999";
+    ghost.style.pointerEvents = "none";
+    ghost.style.transform = "translate(-50%,-50%) scale(1.15)";
+    ghost.textContent = type;
+
+    document.body.appendChild(ghost);
+
+    const move = e => {
+      ghost.style.left = e.clientX + "px";
+      ghost.style.top = e.clientY + "px";
+    };
+
+    const end = e => {
+      ghost.remove();
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+
+      const rect = $("buildScene").getBoundingClientRect();
+      const inside =
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom;
+
+      if (inside) addAtom(type, e.clientX);
+    };
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end, { once: true });
+  });
+});
+
+/* UNDO AND CLEAR */
+function undoAtom() {
+  if (!buildAtoms.length || finished) return;
+
+  const last = buildAtoms.pop();
+  activeGroup.remove(last.object);
+
+  if (last.bond) {
+    activeGroup.remove(last.bond);
+    const bondIndex = buildBonds.indexOf(last.bond);
+    if (bondIndex >= 0) buildBonds.splice(bondIndex, 1);
+  }
+
+  if (last.parent && last.parent.directions.length) {
+    last.parent.directions.pop();
+  }
+
+  fitCamera(camera, current().carbon, $("buildScene"));
+  feedback("Last atom removed.");
+}
+
+function clearAtoms() {
+  if (!activeGroup) return;
+
+  buildAtoms.forEach(a => activeGroup.remove(a.object));
+  buildBonds.forEach(b => activeGroup.remove(b));
+
+  buildAtoms = [];
+  buildBonds = [];
+
+  if (activeGroup) activeGroup.position.set(0, 0, 0);
+}
+
+/* CHECK BUILT MOLECULE */
+function checkBuild() {
+  if (finished) return;
+
+  const challenge = current();
+  const carbonCount = buildAtoms.filter(a => a.type === "C").length;
+  const hydrogenCount = buildAtoms.filter(a => a.type === "H").length;
+
+  const validValence = buildAtoms.every(atomEntry => {
+    if (atomEntry.type === "C") return atomEntry.directions.length === 4;
+    if (atomEntry.type === "H") return atomEntry.directions.length === 1;
+    return false;
+  });
+
+  const correct =
+    carbonCount === challenge.carbon &&
+    hydrogenCount === challenge.hydrogen &&
+    validValence;
+
+  if (correct) {
+    completeCorrectly(challenge.name, "buildScene");
+  } else {
+    feedback("Not quite! Check the number of Carbon and Hydrogen atoms and their bonds.", "wrong");
+    wrongSound();
+    shake($("buildScene"));
+  }
+}
+
+/* NAME MODE */
+function loadName() {
+  finished = false;
+
+  const challenge = current();
+  setGroup(renderNameMolecule(challenge.carbon));
+  createOptions();
+
+  updateProgress();
+  fitCamera(nameCamera, challenge.carbon, $("nameScene"));
+
+  feedback("Choose the correct name of the molecule.");
+  startTimer();
+
+  setTimeout(resize3D, 50);
+}
+
+function createOptions() {
+  const challenge = current();
+  const levelGroup = groups.find(group => group.level === challenge.level);
+  const names = levelGroup.challenges.map(item => item[0]);
+
+  const choices = [challenge.name];
+
+  while (choices.length < Math.min(4, names.length)) {
+    const randomName = names[Math.floor(Math.random() * names.length)];
+    if (!choices.includes(randomName)) choices.push(randomName);
+  }
+
+  choices.sort(() => Math.random() - .5);
+  $("options").innerHTML = "";
+
+  ["A", "B", "C", "D"].forEach((letter, i) => {
+    if (!choices[i]) return;
+
+    const button = document.createElement("button");
+    button.className = "option";
+    button.textContent = letter + ". " + choices[i];
+    button.onclick = () => answerName(choices[i], button);
+    $("options").appendChild(button);
+  });
+}
+
+function answerName(choice, button) {
+  if (finished) return;
+
+  document.querySelectorAll(".option").forEach(option => {
+    option.disabled = true;
+  });
+
+  if (choice === current().name) {
+    button.classList.add("right");
+    completeCorrectly(current().name, "nameScene");
+  } else {
+    button.classList.add("wrong");
+
+    document.querySelectorAll(".option").forEach(option => {
+      if (option.textContent.endsWith(current().name)) {
+        option.classList.add("right");
+      }
+    });
+
+    finished = true;
+    stopTimer();
+    feedback("Not quite. The correct answer is " + current().name + ".", "wrong");
+    wrongSound();
+    shake($("nameScene"));
+
+    nextTimer = setTimeout(advance, 2000);
+  }
+}
+
+/* SCORE, PROGRESS, TIMER AND LEVELS */
+function updateProgress() {
+  const challenge = current();
+
+  $("level").textContent = challenge.level;
+  $("levelLabel").textContent = challenge.level + " LEVEL";
+  $("stage").textContent = "Challenge " + (index + 1) + " of " + challenges.length;
+  $("fill").style.width = ((index + 1) / challenges.length * 100) + "%";
+}
+
+function startTimer() {
+  stopTimer();
+
+  timeLeft = current().time;
+  $("time").textContent = timeLeft;
+  $("timerBox").classList.remove("low");
+
+  timer = setInterval(() => {
+    if (finished) {
+      stopTimer();
+      return;
+    }
+
+    timeLeft--;
+    $("time").textContent = Math.max(0, timeLeft);
+    $("timerBox").classList.toggle("low", timeLeft <= 10);
+
+    if (timeLeft <= 0) {
+      finished = true;
+      stopTimer();
+      wrongSound();
+      feedback("TIME'S UP! Moving to the next challenge.", "wrong");
+      nextTimer = setTimeout(advance, 1700);
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+}
+
+function completeCorrectly(answer, sceneId) {
+  finished = true;
+  stopTimer();
+
+  score += 10;
+  levelScore += 10;
+  updateScore();
+
+  feedback("CORRECT! " + answer + "! +10 POINTS", "correct");
+  correctSound();
+  showPraise(answer);
+  confetti();
+
+  $(sceneId).classList.add("correct");
+  nextTimer = setTimeout(advance, 2100);
+}
+
+function advance() {
+  const previousLevel = current().level;
+  index++;
+
+  if (index >= challenges.length) {
+    showResult("HARD", true);
+    return;
+  }
+
+  if (current().level !== previousLevel) {
+    showResult(previousLevel, false);
+    return;
+  }
+
+  if (mode === "build") loadBuild();
+  else loadName();
+}
+
+function showResult(levelName, isFinal) {
+  stopTimer();
+  finalResult = isFinal;
+
+  const group = groups.find(g => g.level === levelName);
+  const maxScore = group ? group.challenges.length * 10 : 0;
+
+  $("resultTitle").textContent = isFinal
+    ? "GAME COMPLETED!"
+    : levelName + " LEVEL COMPLETED!";
+
+  $("resultText").textContent = isFinal
+    ? "Amazing! You completed all 20 challenges!"
+    : "Excellent work! You completed the " + levelName + " level!";
+
+  $("resultScore").textContent = levelScore + " / " + maxScore;
+  $("totalScore").textContent = score;
+  $("continueBtn").textContent = isFinal ? "BACK TO HOME" : "CONTINUE";
+
+  $("resultOverlay").style.display = "grid";
+  correctSound();
+  confetti(90);
+}
+
+function continueLevel() {
+  $("resultOverlay").style.display = "none";
+
+  if (finalResult) {
+    goHome();
+    return;
+  }
+
+  levelScore = 0;
+
+  if (mode === "build") loadBuild();
+  else loadName();
+}
+
+function goHome() {
+  clearTimeout(nextTimer);
+  stopTimer();
+
+  mode = "";
+  finished = false;
+
+  setGroup(null);
+
+  $("game").style.display = "none";
+  $("home").style.display = "grid";
+  $("resultOverlay").style.display = "none";
+
+  if (musicOn) startMusic();
+}
+
+/* CORRECT ANSWER CELEBRATION */
+function showPraise(answer) {
+  $("praise").textContent = praiseList[praiseIndex % praiseList.length];
+  praiseIndex++;
+
+  $("praiseText").textContent = answer + " is correct! Keep it up!";
+  $("celebration").style.display = "grid";
+
+  clearTimeout(showPraise.timer);
+  showPraise.timer = setTimeout(() => {
+    $("celebration").style.display = "none";
+  }, 1450);
+}
+
+function confetti(count = 35) {
+  const palette = ["#69eaff", "#a783ff", "#ff8fd5", "#ffe07b", "#67e6a5", "#4d9dff"];
+
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement("i");
+    piece.className = "confetti";
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.background = palette[i % palette.length];
+    piece.style.animationDelay = Math.random() * .45 + "s";
+
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 2300);
+  }
+}
+
+function shake(element) {
+  element.animate(
+    [
+      { transform: "translateX(0)" },
+      { transform: "translateX(-6px)" },
+      { transform: "translateX(6px)" },
+      { transform: "translateX(0)" }
+    ],
+    { duration: 320 }
+  );
+}
+
+/* SOUND EFFECTS */
+let sfxContext = null;
+
+function getSfxContext() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return null;
+
+  if (!sfxContext) sfxContext = new AudioContextClass();
+  if (sfxContext.state === "suspended") sfxContext.resume();
+
+  return sfxContext;
+}
+
+function correctSound() {
+  const context = getSfxContext();
+  if (!context) return;
+
+  [660, 880, 1100].forEach((frequency, i) => {
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const start = context.currentTime + i * .14;
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(.0001, start);
+    gain.gain.exponentialRampToValueAtTime(.11, start + .02);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + .19);
+
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+
+    oscillator.start(start);
+    oscillator.stop(start + .2);
+  });
+}
+
+function wrongSound() {
+  const context = getSfxContext();
+  if (!context) return;
+
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  const start = context.currentTime;
+
+  oscillator.type = "triangle";
+  oscillator.frequency.setValueAtTime(220, start);
+  oscillator.frequency.exponentialRampToValueAtTime(115, start + .25);
+
+  gain.gain.setValueAtTime(.0001, start);
+  gain.gain.exponentialRampToValueAtTime(.07, start + .025);
+  gain.gain.exponentialRampToValueAtTime(.0001, start + .3);
+
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+
+  oscillator.start(start);
+  oscillator.stop(start + .32);
+}
+
+/* INITIALIZE */
+updateScore();
+initMusic();
+init3D();
+</script>
+</body>
+</html>
